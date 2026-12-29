@@ -1,0 +1,188 @@
+:root {
+  --bg: #0b0b0c;
+  --dim: #85858b;
+  --text: #a9a9ad;
+  --bright: #ededef;
+}
+
+* { box-sizing: border-box; }
+
+html {
+  background: var(--bg);
+  color-scheme: dark;
+  scrollbar-gutter: stable;
+  -webkit-text-size-adjust: 100%;
+}
+
+body {
+  margin: 0;
+  color: var(--text);
+  font: 400 14px/1.65 "Spline Sans Mono", ui-monospace, Menlo, Consolas, monospace;
+}
+
+main {
+  width: min(100%, calc(66ch + 48px));
+  margin: 0 auto;
+  padding: 64px 24px 96px;
+}
+
+h1, h2, p { margin: 0; }
+
+h1, h2 { color: var(--bright); font-size: inherit; font-weight: 400; }
+
+h1 a { text-decoration: none; }
+
+/* The part of a header line after the record name */
+h2 span { color: var(--dim); }
+
+a {
+  color: inherit;
+  text-decoration-color: var(--dim);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 4px;
+}
+
+a:hover { color: var(--bright); text-decoration-color: currentColor; }
+
+:focus-visible { outline: 1px solid var(--bright); outline-offset: 4px; }
+
+::selection { background: var(--text); color: var(--bg); }
+
+section { margin-top: 40px; }
+
+.books p + p { margin-top: 8px; }
+
+.group { margin-top: 80px; }
+
+b { color: var(--bright); font-weight: 400; }
+
+/* Antibody */
+.antibody {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 54px;
+  margin: 0 0 24px -5px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.antibody svg {
+  display: block;
+  overflow: visible;
+  fill: none;
+  stroke: #a3a3a9;
+  stroke-width: 5;
+  animation: sway 5s ease-in-out infinite;
+}
+
+.antibody:hover svg { stroke: var(--bright); }
+
+.antibody use { transform-origin: 32px 32px; }
+
+@keyframes sway {
+  0%, 100% { transform: rotate(0deg); }
+  25% { transform: rotate(-5deg); }
+  75% { transform: rotate(5deg); }
+}
+
+/* Name as a sequence */
+.seq {
+  display: grid;
+  grid-template-columns: repeat(13, 1fr);
+  margin: 14px 0 28px;
+  color: var(--bright);
+  font-size: clamp(20px, 5.2vw, 38px);
+  line-height: 1.2;
+}
+
+.seq span { transition: color 0.25s; }
+
+.seq small { display: block; margin-top: 4px; color: var(--dim); font-size: 10px; transition: color 0.25s; }
+
+.seq.bound span:not(.lit) { color: #55555a; }
+
+.seq .lit small { color: var(--bright); }
+
+nav { display: flex; flex-wrap: wrap; gap: 6px 2.5ch; }
+
+nav a { color: var(--dim); text-decoration: none; }
+
+nav a[aria-current] { color: var(--bright); text-decoration: underline; text-decoration-color: currentColor; }
+
+nav + section { margin-top: 56px; }
+
+@media (max-width: 600px) {
+  main { padding: 36px 18px 64px; }
+  .seq small { font-size: 8px; }
+}
+
+/* Dropdowns */
+details { margin-top: 8px; }
+
+summary {
+  padding-left: 2ch;
+  text-indent: -2ch;
+  cursor: pointer;
+  list-style: none;
+}
+
+summary::-webkit-details-marker { display: none; }
+
+summary::before {
+  content: "+";
+  display: inline-block;
+  width: 2ch;
+  color: var(--dim);
+  text-indent: 0;
+}
+
+details[open] summary::before { content: "-"; }
+
+summary:hover, details[open] summary { color: var(--bright); }
+
+details ul { margin: 6px 0 18px; padding: 0 0 0 2ch; list-style: none; }
+
+details li { margin-bottom: 6px; padding-left: 2ch; text-indent: -2ch; }
+
+details b { margin-right: 1ch; }
+
+/* 404: the antibody drifts around the window with nothing to bind */
+.lost { overflow: hidden; }
+
+.lost main { position: relative; z-index: 1; pointer-events: none; }
+
+.lost main a { pointer-events: auto; }
+
+.lost .links { margin-top: 24px; }
+
+.lost .antibody { margin: 0; }
+
+.lost .antibody svg { animation: turn 40s linear infinite; }
+
+.drift-x, .drift-y { position: fixed; top: 0; left: 0; }
+
+.drift-x { animation: drift-x 29s ease-in-out -9s infinite alternate; }
+
+.drift-y { animation: drift-y 19s ease-in-out -11s infinite alternate; }
+
+@keyframes drift-x {
+  from { transform: translateX(16px); }
+  to { transform: translateX(calc(100vw - 86px)); }
+}
+
+@keyframes drift-y {
+  from { transform: translateY(16px); }
+  to { transform: translateY(calc(100vh - 80px)); }
+}
+
+@keyframes turn {
+  to { transform: rotate(360deg); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .antibody svg, .lost .antibody svg { animation: none; }
+  .drift-x, .drift-y { animation-play-state: paused; }
+}
