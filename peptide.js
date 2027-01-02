@@ -1,6 +1,6 @@
 // A 13-residue alpha helix, one residue per letter of the name, drawn like a PDB cartoon:
 // a flat ribbon with a lit outer face and a darker inner face, and a thin coil at each end.
-// Click it: it spins on its axis, unfolds and zips back up, or turns to show its helical wheel.
+// Click it: it spins on its axis, or unfolds and zips back up.
 const N = 13; // helical residues
 const SUB = 8; // curve points per residue
 const M = N * SUB;
@@ -131,14 +131,10 @@ if (typeof document === "undefined") {
     const button = document.querySelector(".peptide");
     const svg = button.querySelector("svg");
     const tube = svg.querySelector(".tube");
-    const dots = svg.querySelector(".dots");
-    const row = document.querySelector(".seq");
-    const letters = row ? [...row.children] : [];
     const still = matchMedia("(prefers-reduced-motion: reduce)");
     const shade = (p) => `color-mix(in srgb, currentColor ${Math.round(p * 100)}%, #0b0b0c)`;
     const ease = (t) => (t < 0.5 ? 4 * t * t * t : 1 - (-2 * t + 2) ** 3 / 2);
     const clamp = (t) => Math.max(0, Math.min(1, t));
-    const wait = (ms) => new Promise((done) => setTimeout(done, ms));
 
     const draw = (view, coil, unfold) => (tube.innerHTML = markup({ ...BASE, ...view }, shade, coil, unfold));
     // Calls step(t) each frame for t from 0 to 1
@@ -174,44 +170,10 @@ if (typeof document === "undefined") {
       );
     };
 
-    // Look straight down the axis: the residues land 100 degrees apart and light up the name in order
-    const wheel = async () => {
-      const lit = (i, on) => letters[i] && letters[i].classList.toggle("lit", on);
-      const down = { spin: -TURN * 1.5, tilt: Math.PI / 2, roll: 0 };
-      const to = (t) => ({
-        spin: BASE.spin + (down.spin - BASE.spin) * t,
-        tilt: BASE.tilt + (down.tilt - BASE.tilt) * t,
-        roll: BASE.roll + (down.roll - BASE.roll) * t,
-      });
-      const place = (view) => {
-        draw(view);
-        [...dots.children].forEach((c, i) => {
-          const [x, y] = project(chain[TAIL + i * SUB], { ...BASE, ...view });
-          c.setAttribute("cx", x.toFixed(2));
-          c.setAttribute("cy", y.toFixed(2));
-        });
-      };
-      if (!still.matches) await tween(900, (t) => place(to(ease(t))));
-      else place(down);
-      row && row.classList.add("bound");
-      for (let i = 0; i < N; i++) {
-        dots.children[i].classList.add("on");
-        lit(i, true);
-        await wait(110);
-      }
-      await wait(1100);
-      [...dots.children].forEach((c) => c.classList.remove("on"));
-      letters.forEach((_, i) => lit(i, false));
-      row && row.classList.remove("bound");
-      if (!still.matches) await tween(900, (t) => place(to(1 - ease(t))));
-      else draw({});
-    };
-
-    dots.innerHTML = '<circle r="2.6"/>'.repeat(N);
-    const moves = still.matches ? [wheel] : [spin, fold, wheel];
+    const moves = still.matches ? [] : [spin, fold];
     let next = 0, busy = false;
     button.addEventListener("click", async () => {
-      if (busy) return;
+      if (busy || !moves.length) return;
       busy = true;
       await moves[next++ % moves.length]();
       busy = false;
