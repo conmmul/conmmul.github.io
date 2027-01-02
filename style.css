@@ -78,16 +78,9 @@ b { color: var(--bright); font-weight: 400; }
   display: block;
   overflow: visible;
   fill: none;
-  stroke-width: 5;
-  stroke-linecap: round;
+  stroke-linejoin: round;
   animation: sway 5s ease-in-out infinite;
 }
-
-.peptide .b { stroke: color-mix(in srgb, currentColor 38%, var(--bg)); }
-
-.peptide .o { stroke: var(--bg); stroke-width: 8.5; }
-
-.peptide .f { stroke: currentColor; }
 
 .peptide .dots circle { fill: var(--bright); stroke: var(--bg); stroke-width: 1.5; opacity: 0; transition: opacity 0.2s; }
 
