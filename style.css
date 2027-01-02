@@ -58,8 +58,8 @@ section { margin-top: 40px; }
 
 b { color: var(--bright); font-weight: 400; }
 
-/* Antibody */
-.antibody {
+/* Peptide */
+.peptide {
   position: relative;
   z-index: 1;
   display: block;
@@ -68,21 +68,30 @@ b { color: var(--bright); font-weight: 400; }
   padding: 0;
   border: 0;
   background: none;
+  color: #a3a3a9;
   cursor: pointer;
 }
 
-.antibody svg {
+.peptide:hover { color: var(--bright); }
+
+.peptide svg {
   display: block;
   overflow: visible;
   fill: none;
-  stroke: #a3a3a9;
   stroke-width: 5;
+  stroke-linecap: round;
   animation: sway 5s ease-in-out infinite;
 }
 
-.antibody:hover svg { stroke: var(--bright); }
+.peptide .b { stroke: color-mix(in srgb, currentColor 38%, var(--bg)); }
 
-.antibody use { transform-origin: 32px 32px; }
+.peptide .o { stroke: var(--bg); stroke-width: 8.5; }
+
+.peptide .f { stroke: currentColor; }
+
+.peptide .dots circle { fill: var(--bright); stroke: var(--bg); stroke-width: 1.5; opacity: 0; transition: opacity 0.2s; }
+
+.peptide .dots circle.on { opacity: 1; }
 
 @keyframes sway {
   0%, 100% { transform: rotate(0deg); }
@@ -151,7 +160,7 @@ details li { margin-bottom: 6px; padding-left: 2ch; text-indent: -2ch; }
 
 details b { margin-right: 1ch; }
 
-/* 404: the antibody drifts around the window with nothing to bind */
+/* 404: the peptide drifts around the window */
 .lost { overflow: hidden; }
 
 .lost main { position: relative; z-index: 1; pointer-events: none; }
@@ -160,9 +169,9 @@ details b { margin-right: 1ch; }
 
 .lost .links { margin-top: 24px; }
 
-.lost .antibody { margin: 0; }
+.lost .peptide { margin: 0; }
 
-.lost .antibody svg { animation: turn 40s linear infinite; }
+.lost .peptide svg { animation: turn 40s linear infinite; }
 
 .drift-x, .drift-y { position: fixed; top: 0; left: 0; }
 
@@ -185,6 +194,6 @@ details b { margin-right: 1ch; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .antibody svg, .lost .antibody svg { animation: none; }
+  .peptide svg, .lost .peptide svg { animation: none; }
   .drift-x, .drift-y { animation-play-state: paused; }
 }
