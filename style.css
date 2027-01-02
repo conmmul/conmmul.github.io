@@ -76,6 +76,8 @@ b { color: var(--bright); font-weight: 400; }
 
 .peptide svg {
   display: block;
+  width: 100%;
+  height: auto;
   overflow: visible;
   fill: none;
   stroke-linejoin: round;
