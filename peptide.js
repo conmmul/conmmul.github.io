@@ -71,48 +71,62 @@ function rotate([x, y, z], { spin, tilt, roll }) {
   const z2 = y * Math.sin(tilt) + z1 * Math.cos(tilt);
   return [x1 * Math.cos(roll) - y2 * Math.sin(roll), x1 * Math.sin(roll) + y2 * Math.cos(roll), z2];
 }
-const project = (p, view) => { const [x, y, z] = rotate(p, view); return [32 + x, 32 - y, z]; };
+// Screen position (viewBox units) and depth; dx, dy and scale place it within the 64-unit box
+const project = (p, view) => {
+  const [x, y, z] = rotate(p, view), k = view.scale ?? 1;
+  return [32 + (view.dx ?? 0) + x * k, 32 + (view.dy ?? 0) - y * k, z];
+};
 
-// Ribbon quads and coil segments, painted back to front. `shade(p)` turns a brightness
-// from 0 (background) to 1 (full colour) into a fill.
-function markup(view, shade, coil, unfold) {
-  const pos = chain.map((p, k) => (coil ? lerp(p, coil[k], unfold[k]) : p));
-  const wid = width.map((w, k) => (coil ? w * (1 - unfold[k]) : w));
+// Ribbon quads and coil segments for one chain, each tagged with its depth.
+// `shade(p)` turns a brightness from 0 (background) to 1 (full colour) into a fill.
+function ribbon(pos, wid, view, shade) {
+  const n = pos.length, k = view.scale ?? 1;
   const pts = pos.map((p) => project(p, view));
   // Ribbon frame: across the ribbon (in screen space) and the outward face normal
   const across = [], face = [];
-  pos.forEach((p, k) => {
-    const t = unit(add(pos[Math.min(L - 1, k + 1)], pos[Math.max(0, k - 1)], -1));
-    const w = unit(cross(t, guide[k]));
+  pos.forEach((p, i) => {
+    const t = unit(add(pos[Math.min(n - 1, i + 1)], pos[Math.max(0, i - 1)], -1));
+    const w = unit(cross(t, guide[i]));
     const a = rotate(w, view);
-    across.push([a[0], -a[1]]);
+    across.push([a[0] * k, -a[1] * k]);
     face.push(rotate(cross(w, t), view));
   });
-  const f = (n) => +n.toFixed(2);
+  const f = (v) => +v.toFixed(2);
   const q = (p) => shade(Math.round(p * 30) / 30);
   const items = [];
-  for (let k = 0; k < L - 1; k++) {
-    const [p, r] = [pts[k], pts[k + 1]];
+  for (let i = 0; i < n - 1; i++) {
+    const [p, r] = [pts[i], pts[i + 1]];
     const z = (p[2] + r[2]) / 2;
     const depth = smooth((z / R + 1) / 2);
-    if (wid[k] + wid[k + 1] < 2 * TUBE) {
-      items.push({ z, s: `<path d="M${f(p[0])} ${f(p[1])}L${f(r[0])} ${f(r[1])}" stroke="${q(0.3 + 0.35 * depth)}" stroke-width="${TUBE}" stroke-linecap="round"/>` });
+    if (wid[i] + wid[i + 1] < 2 * TUBE) {
+      items.push({ z, s: `<path d="M${f(p[0])} ${f(p[1])}L${f(r[0])} ${f(r[1])}" stroke="${q(0.3 + 0.35 * depth)}" stroke-width="${f(TUBE * k)}" stroke-linecap="round"/>` });
       continue;
     }
-    const n = unit(add(face[k], face[k + 1]));
-    const out = n[2] >= 0;
-    const lit = Math.max(0, dot(out ? n : n.map((v) => -v), LIGHT));
+    const nn = unit(add(face[i], face[i + 1]));
+    const out = nn[2] >= 0;
+    const lit = Math.max(0, dot(out ? nn : nn.map((v) => -v), LIGHT));
     const c = q(out ? 0.3 + 0.7 * lit ** 1.6 : 0.16 + 0.26 * lit);
-    const e = (pt, i, s) => `${f(pt[0] + across[i][0] * s * wid[i] / 2)} ${f(pt[1] + across[i][1] * s * wid[i] / 2)}`;
+    const e = (pt, j, sg) => `${f(pt[0] + across[j][0] * sg * wid[j] / 2)} ${f(pt[1] + across[j][1] * sg * wid[j] / 2)}`;
     // The stroke gives the ribbon its thickness where it turns edge-on
-    items.push({ z, s: `<path d="M${e(p, k, 1)}L${e(r, k + 1, 1)}L${e(r, k + 1, -1)}L${e(p, k, -1)}Z" fill="${c}" stroke="${c}" stroke-width="1.3"/>` });
+    items.push({ z, s: `<path d="M${e(p, i, 1)}L${e(r, i + 1, 1)}L${e(r, i + 1, -1)}L${e(p, i, -1)}Z" fill="${c}" stroke="${c}" stroke-width="${f(1.3 * k)}"/>` });
   }
-  return items.sort((a, b) => a.z - b.z).map((i) => i.s).join("");
+  return items;
 }
 
+// Several chains drawn together, back to front. Each is { pos, wid, view }.
+const scene = (chains, shade) => chains.flatMap((c) => ribbon(c.pos, c.wid, c.view, shade)).sort((a, b) => a.z - b.z).map((i) => i.s).join("");
+
+// The helix, optionally part way to a coil (unfold[k] = 0 helix, 1 coil)
+function markup(view, shade, coil, unfold) {
+  const pos = chain.map((p, k) => (coil ? lerp(p, coil[k], unfold[k]) : p));
+  const wid = width.map((w, k) => (coil ? w * (1 - unfold[k]) : w));
+  return scene([{ pos, wid, view }], shade);
+}
+
+const Helix = { N, SUB, M, TAIL, L, R, RISE, TURN, BASE, chain, width, lerp, add, rotate, project, randomCoil, scene, markup };
 if (typeof document === "undefined") {
-  module.exports = { markup, BASE };
-} else {
+  module.exports = Helix;
+} else if (document.querySelector(".peptide")) {
   (() => {
     const button = document.querySelector(".peptide");
     const svg = button.querySelector("svg");
