@@ -63,8 +63,8 @@ b { color: var(--bright); font-weight: 400; }
   position: relative;
   z-index: 1;
   display: block;
-  width: 40px;
-  margin: 0 0 20px -4px;
+  width: 46px;
+  margin: 0 0 22px -4px;
   padding: 0;
   border: 0;
   background: none;
